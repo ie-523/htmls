@@ -1,0 +1,2522 @@
+<html lang="ja"><head>
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width,initial-scale=1">
+		<meta http-equiv="Cache-Control" content="no-store,no-cache,must-revalidate,max-age=0">
+		<meta http-equiv="Pragma" content="no-cache">
+		<meta http-equiv="Expires" content="0">
+		<title>AES-256-GCM</title>
+		<link rel="icon" href="data:image/svg+xml,
+		&lt;svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'&gt;
+			&lt;rect width='100' height='100' rx='22' fill='%2309090b'/&gt;
+			&lt;path d='M32 45V32a18 18 0 0 1 36 0v13h6a6 6 0 0 1 6 6v31a6 6 0 0 1-6 6H26a6 6 0 0 1-6-6V51a6 6 0 0 1 6-6h6zm10 0h16V32a8 8 0 0 0-16 0v13z' fill='%2310b981'/&gt;
+		&lt;/svg&gt;
+		">
+		<style>
+			* {
+				box-sizing: border-box;
+				font-family:
+					system-ui,
+					-apple-system,
+					sans-serif;
+			}
+			body {
+				margin: 0;
+				background: #09090b;
+				color: #f4f4f5;
+				display: flex;
+				justify-content: center;
+				align-items: center;
+				min-height: 100vh;
+				padding: 16px;
+				transition: filter 0.2s;
+			}
+			body.privacy-filter {
+				filter: contrast(0.55) brightness(0.78);
+			}
+			.box {
+				width: 100%;
+				max-width: 640px;
+				background: #18181b;
+				border: 1px solid #27272a;
+				border-radius: 16px;
+				padding: 22px;
+				box-shadow: 0 24px 48px rgba(0, 0, 0, 0.65);
+			}
+			.top {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 12px;
+				margin-bottom: 6px;
+			}
+			h1 {
+				margin: 0;
+				font-size: 1.15rem;
+				color: #10b981;
+				letter-spacing: 0.02em;
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.icon-btn {
+				background: #27272a;
+				color: #e4e4e7;
+				border: 1px solid #3f3f46;
+				border-radius: 8px;
+				padding: 7px 9px;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				transition: 0.15s;
+			}
+			.icon-btn:hover {
+				background: #3f3f46;
+				color: #10b981;
+			}
+			.icon-btn.danger:hover {
+				background: #7f1d1d;
+				border-color: #991b1b;
+				color: #fecaca;
+			}
+			.sub {
+				font-size: 0.74rem;
+				color: #a1a1aa;
+				margin-bottom: 14px;
+			}
+			.tabs {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 8px;
+				background: #09090b;
+				padding: 4px;
+				border-radius: 10px;
+				margin-bottom: 16px;
+			}
+			.tab {
+				border: none;
+				background: transparent;
+				color: #a1a1aa;
+				padding: 10px;
+				border-radius: 8px;
+				cursor: pointer;
+				font-weight: 700;
+				transition: 0.15s;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 6px;
+			}
+			.tab.on {
+				background: #27272a;
+				color: #fff;
+			}
+			.view {
+				display: none;
+			}
+			.view.on {
+				display: block;
+			}
+			.modes {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 14px;
+				margin-bottom: 12px;
+				font-size: 0.82rem;
+			}
+			.modes label {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				cursor: pointer;
+				margin: 0;
+				color: #e4e4e7;
+			}
+			.modes input {
+				width: auto;
+				margin: 0;
+				accent-color: #10b981;
+			}
+			.subv {
+				display: none;
+			}
+			.subv.on {
+				display: block;
+			}
+			label {
+				display: block;
+				font-size: 0.8rem;
+				color: #d4d4d8;
+				margin-bottom: 6px;
+				font-weight: 600;
+			}
+			.lbl-row {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+				margin-bottom: 6px;
+			}
+			.lbl-row label {
+				margin: 0;
+			}
+			.pw-wrap {
+				position: relative;
+				margin-bottom: 12px;
+			}
+			.pw-wrap input {
+				margin: 0;
+				padding-right: 84px;
+				font-family: ui-monospace, monospace;
+			}
+			.pw-act {
+				position: absolute;
+				top: 50%;
+				right: 6px;
+				transform: translateY(-50%);
+				display: flex;
+				gap: 4px;
+			}
+			.pw-btn {
+				background: #27272a;
+				color: #e4e4e7;
+				border: 1px solid #3f3f46;
+				border-radius: 5px;
+				padding: 4px 7px;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+			}
+			.pw-btn:hover {
+				background: #3f3f46;
+				color: #10b981;
+			}
+			textarea,
+			input[type="password"],
+			input[type="text"],
+			select {
+				width: 100%;
+				background: #09090b;
+				border: 1px solid #3f3f46;
+				color: #fff;
+				border-radius: 8px;
+				padding: 11px 12px;
+				font-size: 0.9rem;
+				margin-bottom: 12px;
+				outline: none;
+			}
+			select {
+				padding: 8px 10px;
+				font-size: 0.82rem;
+				margin-bottom: 0;
+			}
+			textarea:focus,
+			input:focus,
+			select:focus {
+				border-color: #10b981;
+			}
+			textarea {
+				min-height: 98px;
+				resize: vertical;
+				font-family: ui-monospace, monospace;
+			}
+			.drop {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				border: 2px dashed #3f3f46;
+				background: #09090b;
+				border-radius: 10px;
+				padding: 20px 14px;
+				margin-bottom: 12px;
+				cursor: pointer;
+				transition: 0.2s;
+				text-align: center;
+			}
+			.drop:hover,
+			.drop.drag {
+				border-color: #10b981;
+				background: #052e1640;
+			}
+			.drop input {
+				display: none;
+			}
+			.drop-icon {
+				margin-bottom: 6px;
+				color: #10b981;
+			}
+			.drop-t {
+				font-size: 0.84rem;
+				font-weight: 700;
+				color: #e4e4e7;
+			}
+			.drop-s {
+				font-size: 0.74rem;
+				color: #a1a1aa;
+				margin-top: 4px;
+				word-break: break-all;
+			}
+			.flist {
+				margin-bottom: 12px;
+				display: none;
+				background: #09090b;
+				border: 1px solid #27272a;
+				border-radius: 8px;
+				padding: 8px 10px;
+				max-height: 112px;
+				overflow: auto;
+				font-size: 0.75rem;
+				color: #d4d4d8;
+			}
+			.flist.on {
+				display: block;
+			}
+			.flist div {
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 3px 0;
+				border-bottom: 1px solid #18181b;
+			}
+			.flist div:last-child {
+				border: none;
+			}
+			.btn {
+				width: 100%;
+				background: #10b981;
+				color: #052e16;
+				border: none;
+				padding: 12px;
+				border-radius: 8px;
+				font-weight: 800;
+				font-size: 0.95rem;
+				cursor: pointer;
+				transition: 0.15s;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+			}
+			.btn:hover {
+				background: #34d399;
+			}
+			.btn:disabled {
+				opacity: 0.5;
+				cursor: wait;
+			}
+			.res {
+				margin-top: 14px;
+				position: relative;
+			}
+			.res-act {
+				position: absolute;
+				top: 26px;
+				right: 8px;
+				display: flex;
+				gap: 4px;
+			}
+			.copy {
+				background: #27272a;
+				color: #e4e4e7;
+				border: 1px solid #3f3f46;
+				border-radius: 6px;
+				padding: 5px 7px;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+			}
+			.copy:hover {
+				background: #3f3f46;
+				color: #10b981;
+			}
+			.dl {
+				display: none;
+				margin-top: 8px;
+				text-align: center;
+				background: #27272a;
+				color: #10b981;
+				border: 1px solid #10b981;
+				padding: 10px;
+				border-radius: 8px;
+				text-decoration: none;
+				font-weight: 700;
+				font-size: 0.84rem;
+				align-items: center;
+				justify-content: center;
+				gap: 8px;
+				cursor: pointer;
+				transition: 0.15s;
+			}
+			.dl.on {
+				display: flex;
+			}
+			.dl:hover {
+				background: #10b981;
+				color: #052e16;
+			}
+			.batch-row {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+				margin-top: 8px;
+			}
+			.batch-row .dl {
+				margin-top: 0;
+				flex: 1;
+			}
+			.preview-box {
+				margin-top: 12px;
+				background: #09090b;
+				border: 1px solid #27272a;
+				border-radius: 12px;
+				padding: 14px;
+			}
+			.preview-title {
+				font-size: 0.76rem;
+				color: #a1a1aa;
+				font-weight: 700;
+				margin-bottom: 10px;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 8px;
+			}
+			.preview-img {
+				display: block;
+				max-width: 100%;
+				max-height: 320px;
+				margin: 0 auto;
+				border-radius: 8px;
+				border: 1px solid #27272a;
+				background: #050506;
+				cursor: zoom-in;
+			}
+			.media-shell {
+				background: #111114;
+				border: 1px solid #27272a;
+				border-radius: 10px;
+				padding: 12px;
+				display: flex;
+				flex-direction: column;
+				outline: none;
+			}
+			.media-shell:fullscreen {
+				position: fixed;
+				inset: 0;
+				width: 100vw;
+				height: 100vh;
+				max-width: none;
+				max-height: none;
+				border: none;
+				border-radius: 0;
+				padding: 14px;
+				background: #050506;
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				z-index: 9999;
+			}
+			.media-shell:fullscreen .media-video {
+				flex: 1 1 auto;
+				width: 100%;
+				height: auto;
+				min-height: 0;
+				max-height: none;
+				object-fit: contain;
+				margin-bottom: 12px;
+			}
+			.media-shell:fullscreen .m-controls {
+				flex: 0 0 auto;
+				background: #18181b;
+				border: 1px solid #3f3f46;
+				border-radius: 10px;
+				padding: 10px 12px;
+			}
+			.media-video {
+				width: 100%;
+				max-height: 300px;
+				background: #000;
+				border-radius: 8px;
+				display: block;
+				margin-bottom: 10px;
+			}
+			.m-controls {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				flex-wrap: wrap;
+			}
+			.m-btn {
+				background: #27272a;
+				color: #f4f4f5;
+				border: 1px solid #3f3f46;
+				border-radius: 7px;
+				padding: 6px 9px;
+				cursor: pointer;
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				font-size: 0.74rem;
+				font-weight: 700;
+				transition: 0.15s;
+			}
+			.m-btn:hover {
+				border-color: #10b981;
+				color: #34d399;
+			}
+			.m-time {
+				font-size: 0.74rem;
+				font-family: ui-monospace, monospace;
+				color: #d4d4d8;
+				min-width: 78px;
+				text-align: center;
+			}
+			.m-seek {
+				flex: 1;
+				min-width: 100px;
+				accent-color: #10b981;
+				cursor: pointer;
+			}
+			.m-vol {
+				width: 72px;
+				accent-color: #10b981;
+				cursor: pointer;
+			}
+			.hidden {
+				display: none !important;
+			}
+			.zoom-modal {
+				position: fixed;
+				inset: 0;
+				width: 100vw;
+				height: 100vh;
+				max-width: none;
+				max-height: none;
+				background: rgba(5, 5, 6, 0.97);
+				z-index: 10000;
+				display: none;
+				flex-direction: column;
+				padding: 10px;
+				user-select: none;
+			}
+			.zoom-modal.open {
+				display: flex;
+			}
+			.zoom-top {
+				flex: 0 0 auto;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 12px;
+				padding: 6px 10px;
+				margin-bottom: 8px;
+				background: #18181b;
+				border: 1px solid #27272a;
+				border-radius: 10px;
+			}
+			.zoom-title {
+				font-size: 0.82rem;
+				color: #e4e4e7;
+				font-family: ui-monospace, monospace;
+				overflow: hidden;
+				text-overflow: ellipsis;
+				white-space: nowrap;
+			}
+			.zoom-acts {
+				display: flex;
+				align-items: center;
+				gap: 8px;
+			}
+			.zoom-rate {
+				font-size: 0.74rem;
+				font-family: ui-monospace, monospace;
+				color: #34d399;
+				min-width: 48px;
+				text-align: right;
+			}
+			.zoom-stage {
+				flex: 1 1 auto;
+				width: 100%;
+				height: 100%;
+				min-height: 0;
+				overflow: hidden;
+				position: relative;
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid #27272a;
+				border-radius: 10px;
+				background: #09090b;
+				touch-action: none;
+			}
+			.zoom-img {
+				max-width: 100%;
+				max-height: 100%;
+				object-fit: contain;
+				transform-origin: center center;
+				will-change: transform;
+				cursor: grab;
+			}
+			.zoom-img.dragging {
+				cursor: grabbing;
+			}
+			.meta {
+				display: none;
+				margin-top: 12px;
+				background: #09090b;
+				border: 1px solid #27272a;
+				border-radius: 8px;
+				padding: 10px 12px;
+				font-size: 0.75rem;
+				color: #d4d4d8;
+			}
+			.meta.on {
+				display: block;
+			}
+			.meta-row {
+				display: flex;
+				justify-content: space-between;
+				gap: 8px;
+				padding: 2px 0;
+				border-bottom: 1px solid #18181b;
+			}
+			.meta-row:last-child {
+				border: none;
+			}
+			.meta-k {
+				color: #a1a1aa;
+			}
+			.meta-v {
+				font-family: ui-monospace, monospace;
+				text-align: right;
+				word-break: break-all;
+			}
+			.settings-wrap {
+				display: none;
+				margin-top: 16px;
+				background: #09090b;
+				border: 1px solid #27272a;
+				border-radius: 10px;
+				overflow: hidden;
+			}
+			.settings-wrap.show {
+				display: block;
+			}
+			.settings-toggle {
+				width: 100%;
+				background: #111114;
+				color: #e4e4e7;
+				border: none;
+				padding: 11px 14px;
+				font-size: 0.84rem;
+				font-weight: 700;
+				cursor: pointer;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+			.settings-toggle:hover {
+				background: #1c1c21;
+			}
+			.settings-body {
+				display: none;
+				padding: 14px;
+				border-top: 1px solid #27272a;
+			}
+			.settings-wrap.open .settings-body {
+				display: block;
+			}
+			.sec-blk {
+				margin-bottom: 14px;
+				padding-bottom: 12px;
+				border-bottom: 1px solid #1f1f23;
+			}
+			.sec-blk:last-child {
+				margin-bottom: 0;
+				padding-bottom: 0;
+				border-bottom: none;
+			}
+			.sec-title {
+				font-size: 0.8rem;
+				font-weight: 700;
+				color: #34d399;
+				margin-bottom: 8px;
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+			.opt-row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px 14px;
+				margin-bottom: 8px;
+				font-size: 0.8rem;
+			}
+			.opt-row label {
+				display: inline-flex;
+				align-items: center;
+				gap: 5px;
+				margin: 0;
+				color: #e4e4e7;
+				cursor: pointer;
+				font-weight: 500;
+			}
+			.opt-row input[type="checkbox"],
+			.opt-row input[type="radio"] {
+				width: auto;
+				margin: 0;
+				accent-color: #10b981;
+			}
+			.grid-2 {
+				display: grid;
+				grid-template-columns: 1fr 1fr;
+				gap: 10px;
+				margin-top: 8px;
+			}
+			.note-sm {
+				font-size: 0.72rem;
+				color: #a1a1aa;
+				margin-top: 6px;
+			}
+			.toast-host {
+				position: fixed;
+				right: 16px;
+				bottom: 16px;
+				z-index: 9999;
+				display: flex;
+				flex-direction: column;
+				gap: 8px;
+				max-width: min(380px, calc(100vw - 32px));
+				pointer-events: none;
+			}
+			.toast {
+				pointer-events: auto;
+				background: #18181b;
+				border: 1px solid #3f3f46;
+				color: #f4f4f5;
+				border-radius: 10px;
+				padding: 10px 13px;
+				font-size: 0.8rem;
+				box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+				display: flex;
+				align-items: center;
+				gap: 8px;
+				opacity: 0;
+				transform: translateY(8px);
+				transition:
+					opacity 0.18s,
+					transform 0.18s;
+			}
+			.toast.in {
+				opacity: 1;
+				transform: translateY(0);
+			}
+			.toast.ok {
+				border-color: #065f46;
+				color: #6ee7b7;
+			}
+			.toast.err {
+				border-color: #7f1d1d;
+				color: #fca5a5;
+			}
+			.toast.warn {
+				border-color: #78350f;
+				color: #fcd34d;
+			}
+			.toast.info {
+				border-color: #27272a;
+				color: #e4e4e7;
+			}
+			svg {
+				flex-shrink: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<div class="box">
+			<div class="top">
+				<h1>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+						<rect x="3" y="11" width="18" height="11" rx="2"></rect>
+						<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+					</svg>
+					AES-256-GCM
+				</h1>
+				<button type="button" class="icon-btn danger" id="btnWipe" aria-label="消去">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+						<line x1="10" y1="11" x2="10" y2="17"></line>
+						<line x1="14" y1="11" x2="14" y2="17"></line>
+					</svg>
+				</button>
+			</div>
+			<div class="sub">
+				ブラウザで動く最高水準のAES-256-GCM生成機
+			</div>
+			<div class="tabs">
+				<button type="button" class="tab on" id="tE">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<rect x="3" y="11" width="18" height="11" rx="2"></rect>
+						<path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+					</svg>
+					暗号化
+				</button>
+				<button type="button" class="tab" id="tD">
+					<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+						<rect x="3" y="11" width="18" height="11" rx="2"></rect>
+						<path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+					</svg>
+					復号
+				</button>
+			</div>
+			<div class="view on" id="vE">
+				<div class="modes">
+					<label>
+						<input type="radio" name="mE" value="txt" checked="">
+						テキスト
+					</label>
+					<label>
+						<input type="radio" name="mE" value="fil">
+						ファイル
+					</label>
+				</div>
+				<div class="subv on" id="eTxt">
+					<label> 平文 </label>
+					<textarea id="pt" autocomplete="off" spellcheck="false"></textarea>
+				</div>
+				<div class="subv" id="eFil">
+					<label> ファイル </label>
+					<label class="drop" id="dzE">
+						<input type="file" id="fE" multiple="">
+						<span class="drop-icon">
+							<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path>
+							</svg>
+						</span>
+						<span class="drop-t">
+							クリックでファイル選択
+						</span>
+						<span class="drop-s" id="fnE">---</span>
+					</label>
+					<div class="flist" id="flM"></div>
+				</div>
+				<div class="lbl-row">
+					<label> パスフレーズ </label>
+					<div class="mini-act">
+						<button type="button" class="icon-btn" id="btnGen" aria-label="生成">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+								<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path>
+							</svg>
+						</button>
+					</div>
+				</div>
+				<div class="pw-wrap">
+					<input type="password" id="pkE" autocomplete="new-password">
+					<div class="pw-act">
+						<button type="button" class="pw-btn" data-eye="pkE" aria-label="表示切替"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+						<button type="button" class="pw-btn" data-cp="pkE" aria-label="コピー">
+							<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="9" y="9" width="13" height="13" rx="2"></rect>
+								<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+							</svg>
+						</button>
+					</div>
+				</div>
+				<button type="button" class="btn" id="bE">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+						<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+					</svg>
+					暗号化
+				</button>
+				<div class="res" id="rE">
+					<label> 暗号文 </label>
+					<textarea id="ctOut" readonly=""></textarea>
+					<div class="res-act">
+						<button type="button" class="copy" data-target="ctOut" aria-label="コピー">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="9" y="9" width="13" height="13" rx="2"></rect>
+								<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+							</svg>
+						</button>
+						<button type="button" class="copy" data-clr="ctOut" aria-label="消去">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+							</svg>
+						</button>
+					</div>
+				</div>
+				<button type="button" class="dl" id="dlE">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+						<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"></path>
+					</svg>
+					<span id="dlELbl"> ダウンロード </span>
+				</button>
+			</div>
+			<div class="view" id="vD">
+				<div class="modes">
+					<label>
+						<input type="radio" name="mD" value="txt" checked="">
+						テキスト
+					</label>
+					<label>
+						<input type="radio" name="mD" value="fil">
+						ファイル (.enc)
+					</label>
+				</div>
+				<div class="subv on" id="dTxt">
+					<label> 暗号文 </label>
+					<textarea id="ctIn" autocomplete="off" spellcheck="false"></textarea>
+				</div>
+				<div class="subv" id="dFil">
+					<label> 暗号化ファイル </label>
+					<label class="drop" id="dzD">
+						<input type="file" id="fD">
+						<span class="drop-icon">
+							<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path>
+							</svg>
+						</span>
+						<span class="drop-t"> 選択またはドロップ </span>
+						<span class="drop-s" id="fnD">---</span>
+					</label>
+				</div>
+				<label> パスフレーズ </label>
+				<div class="pw-wrap">
+					<input type="password" id="pkD" autocomplete="new-password">
+					<div class="pw-act">
+						<button type="button" class="pw-btn" data-eye="pkD" aria-label="表示切替"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg></button>
+					</div>
+				</div>
+				<button type="button" class="btn" id="bD">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+						<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+						<polyline points="22 4 12 14.01 9 11.01"></polyline>
+					</svg>
+					復号
+				</button>
+				<div class="res" id="rD">
+					<label> 復号結果 </label>
+					<textarea id="ptOut" readonly=""></textarea>
+					<div class="res-act">
+						<button type="button" class="copy" data-target="ptOut" aria-label="コピー">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<rect x="9" y="9" width="13" height="13" rx="2"></rect>
+								<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+							</svg>
+						</button>
+						<button type="button" class="copy" data-clr="ptOut" aria-label="消去">
+							<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+								<path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+							</svg>
+						</button>
+					</div>
+				</div>
+				<div id="previewArea"></div>
+				<div id="dlList"></div>
+			</div>
+			<div class="meta" id="metaBox"></div>
+			<div class="settings-wrap show" id="settingsBox">
+				<button type="button" class="settings-toggle" id="btnToggleSettings">
+					<span> 設定セクション（暗号化時） </span>
+					<span id="setArrow">▼</span>
+				</button>
+				<div class="settings-body">
+					<div class="sec-blk">
+						<div class="sec-title">生成パスフレーズオプション</div>
+						<div class="opt-row">
+							<label>
+								<input type="checkbox" id="optSym">
+								記号
+							</label>
+							<label>
+								<input type="checkbox" id="optNum">
+								数字
+							</label>
+							<label>
+								<input type="checkbox" id="optUp">
+								大文字
+							</label>
+							<label>
+								<input type="checkbox" id="optLo">
+								小文字
+							</label>
+							<label>
+								<input type="checkbox" id="optAmbig">
+								紛らわしい文字を除く
+							</label>
+						</div>
+						<div class="opt-row">
+							<label>
+								<input type="radio" name="pwLen" value="32">
+								32文字
+							</label>
+							<label>
+								<input type="radio" name="pwLen" value="24">
+								24文字
+							</label>
+							<label>
+								<input type="radio" name="pwLen" value="16">
+								16文字
+							</label>
+						</div>
+						<div class="note-sm">
+							※
+							文字種は最低1つ必須です。
+						</div>
+					</div>
+					<div class="sec-blk">
+						<div class="sec-title">PBKDF2 について</div>
+						<div class="grid-2">
+							<div>
+								<label for="selIter"> 反復回数 </label>
+								<select id="selIter">
+									<option value="100000">軽量 (10万回)</option>
+									<option value="600000">標準 (60万回)</option>
+									<option value="1000000">高負荷 (100万回)</option>
+									<option value="2000000">超負荷 (200万回)</option>
+								</select>
+							</div>
+							<div>
+								<label for="selHash"> ハッシュ関数 </label>
+								<select id="selHash">
+									<option value="SHA-256">標準 (SHA-256)</option>
+									<option value="SHA-384">安全 (SHA-384)</option>
+									<option value="SHA-512">最強 (SHA-512)</option>
+								</select>
+							</div>
+						</div>
+						<div class="note-sm">
+							ソルト 32B / 暗号鍵 256bit です。
+						</div>
+					</div>
+					<div class="sec-blk">
+						<div class="sec-title">
+							<span> プライバシー / その他 </span>
+							<button type="button" class="m-btn" id="btnResetCfg">
+								初期値に戻す
+							</button>
+						</div>
+						<div class="opt-row">
+							<label>
+								<input type="checkbox" id="optFilter">
+								低コントラストモード
+							</label>
+						</div>
+						<div class="note-sm">
+							タブを切り替えると、設定以外のデータは自動消去されます。
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<div class="zoom-modal" id="zoomModal">
+			<div class="zoom-top">
+				<span class="zoom-title" id="zoomTitle"> </span>
+				<div class="zoom-acts">
+					<span class="zoom-rate" id="zoomRate">100%</span>
+					<button type="button" class="m-btn" id="btnZoomOut" aria-label="縮小">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<circle cx="11" cy="11" r="8"></circle>
+							<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+							<line x1="8" y1="11" x2="14" y2="11"></line>
+						</svg>
+					</button>
+					<button type="button" class="m-btn" id="btnZoomIn" aria-label="拡大">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<circle cx="11" cy="11" r="8"></circle>
+							<line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+							<line x1="11" y1="8" x2="11" y2="14"></line>
+							<line x1="8" y1="11" x2="14" y2="11"></line>
+						</svg>
+					</button>
+					<button type="button" class="m-btn" id="btnZoomToggle" aria-label="等倍/フィット切替">
+						<svg class="z-expand" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<polyline points="15 3 21 3 21 9"></polyline>
+							<polyline points="9 21 3 21 3 15"></polyline>
+							<line x1="21" y1="3" x2="14" y2="10"></line>
+							<line x1="3" y1="21" x2="10" y2="14"></line>
+						</svg>
+						<svg class="z-shrink hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<polyline points="4 14 10 14 10 20"></polyline>
+							<polyline points="20 10 14 10 14 4"></polyline>
+							<line x1="14" y1="10" x2="21" y2="3"></line>
+							<line x1="3" y1="21" x2="10" y2="14"></line>
+						</svg>
+					</button>
+					<button type="button" class="m-btn" id="btnZoomClose" aria-label="閉じる">
+						<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+							<line x1="18" y1="6" x2="6" y2="18"></line>
+							<line x1="6" y1="6" x2="18" y2="18"></line>
+						</svg>
+					</button>
+				</div>
+			</div>
+			<div class="zoom-stage" id="zoomStage">
+				<img class="zoom-img" id="zoomImg" alt="" style="transform: translate(0px, 0px) scale(1);">
+			</div>
+		</div>
+		<div class="toast-host" id="toastHost"></div>
+		<script>
+			(() => {
+				const MAGIC = new Uint8Array([90, 84, 86, 50]),
+					VER = 2,
+					KIND = { TXT: 1, FIL: 2, MUL: 3 },
+					SALT_LEN = 32,
+					IV_LEN = 12,
+					STORAGE_KEY = "aes_vault_settings_v1";
+				const HASH_ID = { "SHA-256": 1, "SHA-384": 2, "SHA-512": 3 },
+					ID_HASH = { 1: "SHA-256", 2: "SHA-384", 3: "SHA-512" };
+				const DEFAULT_CFG = {
+					sym: true,
+					num: true,
+					up: true,
+					lo: true,
+					ambig: false,
+					pwLen: 24,
+					iter: 600000,
+					hash: "SHA-512",
+					filter: false,
+					open: false,
+				};
+				const EXT_MIME = {
+					png: "image/png",
+					jpg: "image/jpeg",
+					jpeg: "image/jpeg",
+					gif: "image/gif",
+					webp: "image/webp",
+					svg: "image/svg+xml",
+					bmp: "image/bmp",
+					avif: "image/avif",
+					mp3: "audio/mpeg",
+					wav: "audio/wav",
+					ogg: "audio/ogg",
+					m4a: "audio/mp4",
+					aac: "audio/aac",
+					flac: "audio/flac",
+					mp4: "video/mp4",
+					webm: "video/webm",
+					ogv: "video/ogg",
+					mov: "video/quicktime",
+				};
+				const SVG_EYE_OPEN =
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+				const SVG_EYE_OFF =
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a21.85 21.85 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+				const SVG_FS_ENTER =
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+				const SVG_FS_EXIT =
+					'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+				let cfg = { ...DEFAULT_CFG },
+					modeE = "txt",
+					modeD = "txt",
+					encItems = [],
+					fileD = null,
+					encBlob = null,
+					encName = "vault.enc",
+					decUrls = [],
+					toastTimer = null,
+					zoomScale = 1,
+					zoomPanX = 0,
+					zoomPanY = 0,
+					isActualMode = false,
+					dragState = null,
+					pinchStartDist = 0,
+					pinchStartScale = 1;
+				const $ = (id) => document.getElementById(id),
+					te = new TextEncoder(),
+					td = new TextDecoder();
+				const fmtTime = (s) =>
+					isNaN(s) || !isFinite(s)
+						? "0:00"
+						: `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+				const showToast = (kind, msg, holdMs = 2600) => {
+					const host = $("toastHost");
+					if (!host) return;
+					if (toastTimer) {
+						clearTimeout(toastTimer);
+						toastTimer = null;
+					}
+					host.innerHTML = "";
+					const el = document.createElement("div");
+					el.className = "toast " + (kind || "info");
+					const sp = document.createElement("span");
+					sp.textContent = msg;
+					el.appendChild(sp);
+					host.appendChild(el);
+					requestAnimationFrame(() => el.classList.add("in"));
+					if (holdMs > 0) {
+						toastTimer = setTimeout(() => {
+							el.classList.remove("in");
+							setTimeout(() => {
+								if (el.parentNode) el.remove();
+							}, 180);
+						}, holdMs);
+					}
+				};
+				const setProgress = (pct, label) => {
+					const p = Math.max(0, Math.min(100, Math.round(pct)));
+					showToast("info", `${label} (${p}%)`, 0);
+				};
+				const zeroBytes = (arr) => {
+					if (!arr) return;
+					if (arr instanceof Uint8Array) {
+						arr.fill(0);
+					} else if (ArrayBuffer.isView(arr)) {
+						new Uint8Array(arr.buffer, arr.byteOffset, arr.byteLength).fill(0);
+					} else if (arr instanceof ArrayBuffer) {
+						new Uint8Array(arr).fill(0);
+					}
+				};
+				const zeroInputEl = (el) => {
+					if (!el || typeof el.value !== "string") return;
+					const n = el.value.length;
+					if (n > 0) {
+						el.value = "\0".repeat(n);
+					}
+					el.value = "";
+				};
+				const syncEyeIcons = () => {
+					document.querySelectorAll("[data-eye]").forEach((btn) => {
+						const inp = $(btn.dataset.eye);
+						if (!inp) return;
+						btn.innerHTML =
+							inp.type === "password" ? SVG_EYE_OPEN : SVG_EYE_OFF;
+					});
+				};
+				const toB64 = (bytes) => {
+					const ch = [];
+					for (let i = 0; i < bytes.length; i++)
+						ch.push(String.fromCharCode(bytes[i]));
+					return btoa(ch.join(""));
+				};
+				const applyZoomTransform = () => {
+					const img = $("zoomImg");
+					if (!img) return;
+					img.style.transform = `translate(${zoomPanX}px, ${zoomPanY}px) scale(${zoomScale})`;
+					$("zoomRate").textContent = `${Math.round(zoomScale * 100)}%`;
+					const exp = $("btnZoomToggle").querySelector(".z-expand"),
+						shr = $("btnZoomToggle").querySelector(".z-shrink");
+					if (exp) exp.classList.toggle("hidden", isActualMode);
+					if (shr) shr.classList.toggle("hidden", !isActualMode);
+				};
+				const setZoomScale = (nextScale, actualFlag = false) => {
+					zoomScale = Math.max(0.25, Math.min(8, Number(nextScale) || 1));
+					isActualMode = !!actualFlag;
+					if (zoomScale <= 1) {
+						zoomPanX = 0;
+						zoomPanY = 0;
+					}
+					applyZoomTransform();
+				};
+				const closeZoom = () => {
+					zoomScale = 1;
+					zoomPanX = 0;
+					zoomPanY = 0;
+					isActualMode = false;
+					dragState = null;
+					pinchStartDist = 0;
+					$("zoomImg").classList.remove("dragging");
+					$("zoomImg").removeAttribute("src");
+					applyZoomTransform();
+					$("zoomModal").classList.remove("open");
+				};
+				const openZoom = (url, name) => {
+					zoomScale = 1;
+					zoomPanX = 0;
+					zoomPanY = 0;
+					isActualMode = false;
+					dragState = null;
+					pinchStartDist = 0;
+					$("zoomImg").src = url;
+					$("zoomImg").alt = sanitizeName(name);
+					$("zoomTitle").textContent = sanitizeName(name);
+					applyZoomTransform();
+					$("zoomModal").classList.add("open");
+				};
+				const clearDecUrls = () => {
+					closeZoom();
+					if (document.fullscreenElement && document.exitFullscreen) {
+						document.exitFullscreen().catch(() => {});
+					}
+					decUrls.forEach((u) => {
+						try {
+							URL.revokeObjectURL(u);
+						} catch (_) {}
+					});
+					decUrls = [];
+					if ($("dlList")) $("dlList").innerHTML = "";
+					if ($("previewArea")) $("previewArea").innerHTML = "";
+				};
+				const setMeta = (rows) => {
+					const b = $("metaBox");
+					if (!b) return;
+					if (!rows || !rows.length) {
+						b.classList.remove("on");
+						b.innerHTML = "";
+						return;
+					}
+					b.innerHTML = rows
+						.map(
+							([k, v]) =>
+								'<div class="meta-row"><span class="meta-k">' +
+								k +
+								'</span><span class="meta-v">' +
+								v +
+								"</span></div>",
+						)
+						.join("");
+					b.classList.add("on");
+				};
+				const wipeNonSettingsData = (reasonMsg) => {
+					["pt", "pkE", "ctOut", "ctIn", "pkD", "ptOut"].forEach((id) =>
+						zeroInputEl($(id)),
+					);
+					$("pkE").type = "password";
+					$("pkD").type = "password";
+					syncEyeIcons();
+					encItems = [];
+					fileD = null;
+					if (encBlob && encBlob._raw) {
+						zeroBytes(encBlob._raw);
+					}
+					encBlob = null;
+					encName = "vault.enc";
+					if ($("fE")) $("fE").value = "";
+					if ($("fD")) $("fD").value = "";
+					if ($("fnE")) $("fnE").textContent = "---";
+					if ($("fnD")) $("fnD").textContent = "---";
+					if ($("flM")) {
+						$("flM").classList.remove("on");
+						$("flM").innerHTML = "";
+					}
+					if ($("dlE")) $("dlE").classList.remove("on");
+					clearDecUrls();
+					setMeta(null);
+					if (reasonMsg) showToast("info", reasonMsg);
+				};
+				const saveCfg = () => {
+					try {
+						localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+					} catch (_) {}
+				};
+				const loadCfg = () => {
+					try {
+						const raw = localStorage.getItem(STORAGE_KEY);
+						if (!raw) return;
+						const p = JSON.parse(raw);
+						if (!p || typeof p !== "object") return;
+						cfg = {
+							...DEFAULT_CFG,
+							sym: !!p.sym,
+							num: !!p.num,
+							up: !!p.up,
+							lo: !!p.lo,
+							ambig: !!p.ambig,
+							pwLen: [16, 24, 32].includes(Number(p.pwLen))
+								? Number(p.pwLen)
+								: 24,
+							iter: [100000, 600000, 1000000, 2000000].includes(Number(p.iter))
+								? Number(p.iter)
+								: 600000,
+							hash: HASH_ID[p.hash] ? p.hash : "SHA-512",
+							filter: !!p.filter,
+							open: !!p.open,
+						};
+						if (!cfg.sym && !cfg.num && !cfg.up && !cfg.lo) {
+							cfg.sym = true;
+							cfg.num = true;
+							cfg.up = true;
+							cfg.lo = true;
+						}
+					} catch (_) {}
+				};
+				const syncCharBoxes = () => {
+					const cbs = [$("optSym"), $("optNum"), $("optUp"), $("optLo")];
+					const checked = cbs.filter((c) => c && c.checked);
+					cbs.forEach((c) => {
+						if (c) c.disabled = checked.length === 1 && c.checked;
+					});
+				};
+				const applyCfgToUI = () => {
+					syncCharBoxes();
+					$("optSym").checked = cfg.sym;
+					$("optNum").checked = cfg.num;
+					$("optUp").checked = cfg.up;
+					$("optLo").checked = cfg.lo;
+					$("optAmbig").checked = cfg.ambig;
+					document.querySelectorAll('input[name="pwLen"]').forEach((r) => {
+						r.checked = Number(r.value) === cfg.pwLen;
+					});
+					$("selIter").value = String(cfg.iter);
+					$("selHash").value = cfg.hash;
+					$("optFilter").checked = cfg.filter;
+					document.body.classList.toggle("privacy-filter", !!cfg.filter);
+					$("settingsBox").classList.toggle("open", !!cfg.open);
+					$("setArrow").textContent = cfg.open ? "▲" : "▼";
+					syncCharBoxes();
+				};
+				const readCfgFromUI = () => {
+					const cbs = [$("optSym"), $("optNum"), $("optUp"), $("optLo")];
+					if (cbs.filter((c) => c.checked).length === 0) {
+						$("optLo").checked = true;
+						showToast("warn", "最低1つの文字種が必要です");
+					}
+					cfg.sym = $("optSym").checked;
+					cfg.num = $("optNum").checked;
+					cfg.up = $("optUp").checked;
+					cfg.lo = $("optLo").checked;
+					cfg.ambig = $("optAmbig").checked;
+					const selLen = document.querySelector('input[name="pwLen"]:checked');
+					cfg.pwLen = selLen ? Number(selLen.value) : 24;
+					cfg.iter = Number($("selIter").value) || 600000;
+					cfg.hash = HASH_ID[$("selHash").value]
+						? $("selHash").value
+						: "SHA-512";
+					cfg.filter = $("optFilter").checked;
+					document.body.classList.toggle("privacy-filter", !!cfg.filter);
+					syncCharBoxes();
+					saveCfg();
+				};
+				const copyText = async (val) => {
+					if (!val) return;
+					if (!navigator.clipboard || !navigator.clipboard.writeText) {
+						showToast("err", "クリップボード非対応");
+						return;
+					}
+					try {
+						await navigator.clipboard.writeText(val);
+						showToast("ok", "コピーしました");
+					} catch (_) {
+						showToast("err", "コピー失敗");
+					}
+				};
+				const fpHex = async (bytes) => {
+					const d = await crypto.subtle.digest("SHA-256", bytes);
+					return Array.from(new Uint8Array(d).slice(0, 6))
+						.map((x) => x.toString(16).padStart(2, "0"))
+						.join(":")
+						.toUpperCase();
+				};
+				const sanitizeName = (name) => {
+					const base = String(name || "file")
+						.replace(/[\\/]+/g, "_")
+						.replace(/[\u0000-\u001f\u007f]/g, "")
+						.trim();
+					const safe = base
+						.replace(/[^a-zA-Z0-9._\-\u3000-\u9fff\uff00-\uffef]/g, "_")
+						.replace(/^\.+/, "");
+					return (safe || "restored.bin").slice(0, 180);
+				};
+				const detectMime = (name) => {
+					const m = String(name || "")
+						.toLowerCase()
+						.match(/\.([a-z0-9]+)$/);
+					if (!m) return "application/octet-stream";
+					return EXT_MIME[m[1]] || "application/octet-stream";
+				};
+				const saveBlobAs = async (
+					blob,
+					suggestedName,
+					descText = "Decrypted File",
+					mimeType = "application/octet-stream",
+				) => {
+					if (!blob || blob.size === 0) {
+						showToast("err", "保存できるデータがありません");
+						return;
+					}
+					const safeName = sanitizeName(suggestedName);
+					if (window.showSaveFilePicker) {
+						try {
+							const extMatch = safeName.match(/(\.[a-zA-Z0-9]{1,12})$/);
+							const opts = { suggestedName: safeName };
+							if (extMatch) {
+								opts.types = [
+									{
+										description: descText,
+										accept: { [mimeType]: [extMatch[1]] },
+									},
+								];
+							}
+							const h = await window.showSaveFilePicker(opts);
+							const w = await h.createWritable();
+							await w.write(blob);
+							await w.close();
+							showToast("ok", "保存完了: " + h.name);
+							return;
+						} catch (err) {
+							if (err && err.name === "AbortError") {
+								showToast("warn", "保存キャンセル");
+								return;
+							}
+						}
+					}
+					const u = URL.createObjectURL(blob),
+						a = document.createElement("a");
+					a.href = u;
+					a.download = safeName;
+					document.body.appendChild(a);
+					a.click();
+					a.remove();
+					setTimeout(() => URL.revokeObjectURL(u), 4000);
+					showToast("ok", "保存開始: " + safeName);
+				};
+				const buildModernPlayer = (url, kindTag, fileName) => {
+					const shell = document.createElement("div");
+					shell.className = "media-shell";
+					shell.tabIndex = 0;
+					const isVid = kindTag === "video";
+					const mediaEl = document.createElement(isVid ? "video" : "audio");
+					mediaEl.src = url;
+					mediaEl.preload = "metadata";
+					if (isVid) {
+						mediaEl.className = "media-video";
+						mediaEl.playsInline = true;
+						mediaEl.oncontextmenu = () => false;
+					}
+					const ctrls = document.createElement("div");
+					ctrls.className = "m-controls";
+					const playBtn = document.createElement("button");
+					playBtn.type = "button";
+					playBtn.className = "m-btn";
+					playBtn.setAttribute("aria-label", "再生/一時停止");
+					playBtn.innerHTML =
+						'<svg class="i-p" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg><svg class="i-s hidden" width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+					const timeSp = document.createElement("span");
+					timeSp.className = "m-time";
+					timeSp.textContent = "0:00 / 0:00";
+					const seek = document.createElement("input");
+					seek.type = "range";
+					seek.className = "m-seek";
+					seek.min = "0";
+					seek.max = "100";
+					seek.step = "0.1";
+					seek.value = "0";
+					const muteBtn = document.createElement("button");
+					muteBtn.type = "button";
+					muteBtn.className = "m-btn";
+					muteBtn.setAttribute("aria-label", "ミュート");
+					muteBtn.innerHTML =
+						'<svg class="i-v" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg><svg class="i-m hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+					const vol = document.createElement("input");
+					vol.type = "range";
+					vol.className = "m-vol";
+					vol.min = "0";
+					vol.max = "1";
+					vol.step = "0.05";
+					vol.value = "1";
+					const togglePlay = () => {
+						if (!mediaEl.src) return;
+						if (mediaEl.paused) {
+							mediaEl.play().catch(() => {});
+						} else {
+							mediaEl.pause();
+						}
+					};
+					const syncPlayIcon = (playing) => {
+						playBtn.querySelector(".i-p").classList.toggle("hidden", playing);
+						playBtn.querySelector(".i-s").classList.toggle("hidden", !playing);
+					};
+					const syncMuteIcon = (muted) => {
+						muteBtn.querySelector(".i-v").classList.toggle("hidden", muted);
+						muteBtn.querySelector(".i-m").classList.toggle("hidden", !muted);
+					};
+					playBtn.onclick = togglePlay;
+					if (isVid) mediaEl.onclick = togglePlay;
+					mediaEl.onplay = () => syncPlayIcon(true);
+					mediaEl.onpause = () => syncPlayIcon(false);
+					mediaEl.onended = () => syncPlayIcon(false);
+					mediaEl.onloadedmetadata = () => {
+						seek.max = isFinite(mediaEl.duration) ? mediaEl.duration : 0;
+						timeSp.textContent = `0:00 / ${fmtTime(mediaEl.duration)}`;
+					};
+					mediaEl.ontimeupdate = () => {
+						seek.value = mediaEl.currentTime;
+						timeSp.textContent = `${fmtTime(mediaEl.currentTime)} / ${fmtTime(mediaEl.duration)}`;
+					};
+					seek.oninput = () => {
+						mediaEl.currentTime = Number(seek.value);
+					};
+					vol.oninput = () => {
+						mediaEl.volume = Number(vol.value);
+						mediaEl.muted = Number(vol.value) === 0;
+						syncMuteIcon(mediaEl.muted);
+					};
+					muteBtn.onclick = () => {
+						mediaEl.muted = !mediaEl.muted;
+						syncMuteIcon(mediaEl.muted);
+						vol.value = mediaEl.muted ? 0 : mediaEl.volume;
+					};
+					ctrls.appendChild(playBtn);
+					ctrls.appendChild(timeSp);
+					ctrls.appendChild(seek);
+					ctrls.appendChild(muteBtn);
+					ctrls.appendChild(vol);
+					if (isVid) {
+						const fsBtn = document.createElement("button");
+						fsBtn.type = "button";
+						fsBtn.className = "m-btn";
+						fsBtn.setAttribute("aria-label", "全画面切替");
+						fsBtn.innerHTML = SVG_FS_ENTER;
+						const toggleFs = () => {
+							const isFs =
+								document.fullscreenElement === shell ||
+								document.fullscreenElement === mediaEl;
+							if (isFs && document.exitFullscreen) {
+								document.exitFullscreen().catch(() => {
+									showToast("err", "全画面終了に失敗しました");
+								});
+							} else if (shell.requestFullscreen) {
+								shell.requestFullscreen().catch(() => {
+									showToast("err", "全画面表示に失敗しました");
+								});
+							} else if (mediaEl.requestFullscreen) {
+								mediaEl.requestFullscreen().catch(() => {
+									showToast("err", "全画面表示に失敗しました");
+								});
+							} else if (mediaEl.webkitEnterFullscreen) {
+								mediaEl.webkitEnterFullscreen();
+							}
+						};
+						const syncFsBtn = () => {
+							const isFs =
+								document.fullscreenElement === shell ||
+								document.fullscreenElement === mediaEl;
+							fsBtn.innerHTML = isFs ? SVG_FS_EXIT : SVG_FS_ENTER;
+						};
+						fsBtn.onclick = toggleFs;
+						document.addEventListener("fullscreenchange", syncFsBtn);
+						shell.addEventListener("keydown", (ev) => {
+							if (ev.target.tagName === "INPUT") return;
+							if (ev.code === "Space") {
+								ev.preventDefault();
+								togglePlay();
+							} else if (ev.key === "f" || ev.key === "F") {
+								ev.preventDefault();
+								toggleFs();
+							}
+						});
+						ctrls.appendChild(fsBtn);
+						shell.appendChild(mediaEl);
+					}
+					shell.appendChild(ctrls);
+					const wrap = document.createElement("div");
+					wrap.className = "preview-box";
+					const hdr = document.createElement("div");
+					hdr.className = "preview-title";
+					hdr.innerHTML = `<span>プレビュー (${isVid ? "動画" : "音声"})</span><span>${sanitizeName(fileName)}</span>`;
+					wrap.appendChild(hdr);
+					wrap.appendChild(shell);
+					return wrap;
+				};
+				const renderMediaPreview = (url, fileName) => {
+					const area = $("previewArea");
+					if (!area) return;
+					area.innerHTML = "";
+					const mime = detectMime(fileName);
+					if (mime.startsWith("image/")) {
+						const wrap = document.createElement("div");
+						wrap.className = "preview-box";
+						const hdr = document.createElement("div");
+						hdr.className = "preview-title";
+						const titleSp = document.createElement("span");
+						titleSp.textContent = "プレビュー (画像)";
+						const rightGrp = document.createElement("div");
+						rightGrp.style.display = "flex";
+						rightGrp.style.alignItems = "center";
+						rightGrp.style.gap = "8px";
+						const nameSp = document.createElement("span");
+						nameSp.textContent = sanitizeName(fileName);
+						const expBtn = document.createElement("button");
+						expBtn.type = "button";
+						expBtn.className = "m-btn";
+						expBtn.setAttribute("aria-label", "拡大表示");
+						expBtn.innerHTML = SVG_FS_ENTER;
+						expBtn.onclick = () => openZoom(url, fileName);
+						rightGrp.appendChild(nameSp);
+						rightGrp.appendChild(expBtn);
+						hdr.appendChild(titleSp);
+						hdr.appendChild(rightGrp);
+						const img = document.createElement("img");
+						img.className = "preview-img";
+						img.src = url;
+						img.alt = sanitizeName(fileName);
+						img.title = "クリックで拡大表示";
+						img.oncontextmenu = () => false;
+						img.onclick = () => openZoom(url, fileName);
+						wrap.appendChild(hdr);
+						wrap.appendChild(img);
+						area.appendChild(wrap);
+					} else if (mime.startsWith("audio/")) {
+						area.appendChild(buildModernPlayer(url, "audio", fileName));
+					} else if (mime.startsWith("video/")) {
+						area.appendChild(buildModernPlayer(url, "video", fileName));
+					}
+				};
+				const buildAAD = (kind, iter, hashId, metaBytes) => {
+					const m = metaBytes || new Uint8Array(0);
+					const out = new Uint8Array(4 + 1 + 1 + 4 + 1 + 2 + m.length);
+					const dv = new DataView(out.buffer);
+					out.set(MAGIC, 0);
+					out[4] = VER;
+					out[5] = kind;
+					dv.setUint32(6, iter, false);
+					out[10] = hashId;
+					dv.setUint16(11, m.length, false);
+					out.set(m, 13);
+					return out;
+				};
+				const packEnvelope = (
+					kind,
+					iter,
+					hashId,
+					salt,
+					iv,
+					aadMeta,
+					cipherBuf,
+				) => {
+					const meta = aadMeta || new Uint8Array(0),
+						ct = new Uint8Array(cipherBuf);
+					const hdrLen =
+						4 + 1 + 1 + 4 + 1 + 2 + meta.length + SALT_LEN + IV_LEN;
+					const out = new Uint8Array(hdrLen + ct.length);
+					const dv = new DataView(out.buffer);
+					let p = 0;
+					out.set(MAGIC, p);
+					p += 4;
+					out[p++] = VER;
+					out[p++] = kind;
+					dv.setUint32(p, iter, false);
+					p += 4;
+					out[p++] = hashId;
+					dv.setUint16(p, meta.length, false);
+					p += 2;
+					out.set(meta, p);
+					p += meta.length;
+					out.set(salt, p);
+					p += SALT_LEN;
+					out.set(iv, p);
+					p += IV_LEN;
+					out.set(ct, p);
+					zeroBytes(ct);
+					return out;
+				};
+				const unpackEnvelope = (raw) => {
+					if (
+						!(raw instanceof Uint8Array) ||
+						raw.length < 4 + 1 + 1 + 4 + 1 + 2 + SALT_LEN + IV_LEN + 16
+					)
+						throw new Error("bad_len");
+					for (let i = 0; i < 4; i++)
+						if (raw[i] !== MAGIC[i]) throw new Error("bad_magic");
+					const dv = new DataView(raw.buffer, raw.byteOffset, raw.byteLength);
+					let p = 4;
+					const ver = raw[p++];
+					if (ver !== VER) throw new Error("bad_ver");
+					const kind = raw[p++];
+					if (kind !== KIND.TXT && kind !== KIND.FIL && kind !== KIND.MUL)
+						throw new Error("bad_kind");
+					const iter = dv.getUint32(p, false);
+					p += 4;
+					const hashId = raw[p++];
+					const hashName = ID_HASH[hashId];
+					if (!hashName || iter < 1000 || iter > 50000000)
+						throw new Error("bad_kdf");
+					const mLen = dv.getUint16(p, false);
+					p += 2;
+					if (p + mLen + SALT_LEN + IV_LEN + 16 > raw.length)
+						throw new Error("bad_hdr");
+					const meta = raw.slice(p, p + mLen);
+					p += mLen;
+					const salt = raw.slice(p, p + SALT_LEN);
+					p += SALT_LEN;
+					const iv = raw.slice(p, p + IV_LEN);
+					p += IV_LEN;
+					const ct = raw.slice(p);
+					const aad = buildAAD(kind, iter, hashId, meta);
+					return { ver, kind, iter, hashId, hashName, meta, salt, iv, ct, aad };
+				};
+				const inspectHeaderOnly = async (raw) => {
+					const env = unpackEnvelope(raw);
+					const fp = await fpHex(raw);
+					const kindLabel =
+						env.kind === KIND.TXT
+							? "TEXT (ヘッダ確認)"
+							: env.kind === KIND.FIL
+								? "FILE (ヘッダ確認)"
+								: "BATCH (ヘッダ確認)";
+					return [
+						["状態", kindLabel],
+						["KDF", `${env.hashName} / ${env.iter}`],
+						["識別子", fp],
+						["サイズ", raw.length + " B"],
+					];
+				};
+				const drv = async (pw, salt, iter, hashName) => {
+					const raw = te.encode(pw);
+					let k = null;
+					try {
+						k = await crypto.subtle.importKey("raw", raw, "PBKDF2", false, [
+							"deriveKey",
+						]);
+						return await crypto.subtle.deriveKey(
+							{ name: "PBKDF2", salt, iterations: iter, hash: hashName },
+							k,
+							{ name: "AES-GCM", length: 256 },
+							false,
+							["encrypt", "decrypt"],
+						);
+					} finally {
+						zeroBytes(raw);
+					}
+				};
+				const packBatch = (files) => {
+					const entries = [];
+					let total = 4;
+					for (const f of files) {
+						const nm = te.encode(sanitizeName(f.name)),
+							buf = new Uint8Array(f.buf);
+						if (nm.length > 65535) throw new Error("name_long");
+						entries.push({ nm, buf });
+						total += 2 + nm.length + 4 + buf.length;
+					}
+					const out = new Uint8Array(total),
+						dv = new DataView(out.buffer);
+					dv.setUint32(0, entries.length, false);
+					let p = 4;
+					for (const e of entries) {
+						dv.setUint16(p, e.nm.length, false);
+						p += 2;
+						out.set(e.nm, p);
+						p += e.nm.length;
+						dv.setUint32(p, e.buf.length, false);
+						p += 4;
+						out.set(e.buf, p);
+						p += e.buf.length;
+						zeroBytes(e.buf);
+					}
+					return out;
+				};
+				const unpackBatch = (dec) => {
+					if (dec.length < 4) throw new Error("batch_short");
+					const dv = new DataView(dec.buffer, dec.byteOffset, dec.byteLength),
+						cnt = dv.getUint32(0, false);
+					if (cnt > 10000) throw new Error("batch_cnt");
+					let p = 4;
+					const list = [];
+					for (let i = 0; i < cnt; i++) {
+						if (p + 2 > dec.length) throw new Error("batch_hdr");
+						const nLen = dv.getUint16(p, false);
+						p += 2;
+						if (p + nLen + 4 > dec.length) throw new Error("batch_name");
+						const name = sanitizeName(td.decode(dec.slice(p, p + nLen)));
+						p += nLen;
+						const fLen = dv.getUint32(p, false);
+						p += 4;
+						if (p + fLen > dec.length) throw new Error("batch_data");
+						list.push({ name, data: dec.slice(p, p + fLen) });
+						p += fLen;
+					}
+					return list;
+				};
+				const saveEncFile = () =>
+					saveBlobAs(
+						encBlob,
+						encName,
+						"Encrypted Vault File",
+						"application/octet-stream",
+					);
+				const setModeD = (m) => {
+					modeD = m;
+					document.querySelectorAll('input[name="mD"]').forEach((r) => {
+						r.checked = r.value === m;
+					});
+					$("dTxt").classList.toggle("on", m === "txt");
+					$("dFil").classList.toggle("on", m === "fil");
+					$("rD").style.display = m === "txt" ? "block" : "none";
+					clearDecUrls();
+					setMeta(null);
+				};
+				const setModeE = (m, syncDec = true) => {
+					modeE = m;
+					document.querySelectorAll('input[name="mE"]').forEach((r) => {
+						r.checked = r.value === m;
+					});
+					$("eTxt").classList.toggle("on", m === "txt");
+					$("eFil").classList.toggle("on", m === "fil");
+					$("rE").style.display = m === "txt" ? "block" : "none";
+					$("dlE").classList.remove("on");
+					if (encBlob && encBlob._raw) zeroBytes(encBlob._raw);
+					encBlob = null;
+					if (syncDec) setModeD(m);
+				};
+				const setTab = (isE) => {
+					wipeNonSettingsData(
+						isE ? "暗号化タブに切り替えました" : "復号タブに切り替えました",
+					);
+					$("tE").classList.toggle("on", !!isE);
+					$("tD").classList.toggle("on", !isE);
+					$("vE").classList.toggle("on", !!isE);
+					$("vD").classList.toggle("on", !isE);
+					$("settingsBox").classList.toggle("show", !!isE);
+				};
+				const renderEncItems = () => {
+					if (!encItems.length) {
+						$("fnE").textContent = "---";
+						$("flM").classList.remove("on");
+						$("flM").innerHTML = "";
+						return;
+					}
+					const sum = encItems.reduce((a, f) => a + (f.size || 0), 0);
+					$("fnE").textContent =
+						encItems.length +
+						(encItems.length > 1
+							? " files (" + (sum / 1024).toFixed(1) + " KB)"
+							: " file (" + (sum / 1024).toFixed(1) + " KB)");
+					if (encItems.length > 1) {
+						$("flM").innerHTML = encItems
+							.map(
+								(f) =>
+									"<div><span>" +
+									sanitizeName(f.name) +
+									"</span><span>" +
+									((f.size || 0) / 1024).toFixed(1) +
+									" KB</span></div>",
+							)
+							.join("");
+						$("flM").classList.add("on");
+					} else {
+						$("flM").classList.remove("on");
+						$("flM").innerHTML = "";
+					}
+				};
+				const readEntryRecursive = async (entry, prefix = "") => {
+					const out = [];
+					if (!entry) return out;
+					if (entry.isFile) {
+						const file = await new Promise((res, rej) => entry.file(res, rej));
+						out.push({ name: prefix + file.name, size: file.size, file });
+					} else if (entry.isDirectory) {
+						const reader = entry.createReader();
+						const readAll = async () => {
+							const acc = [];
+							while (true) {
+								const batch = await new Promise((res, rej) =>
+									reader.readEntries(res, rej),
+								);
+								if (!batch || !batch.length) break;
+								acc.push(...batch);
+							}
+							return acc;
+						};
+						const children = await readAll();
+						for (const ch of children) {
+							const sub = await readEntryRecursive(
+								ch,
+								prefix + entry.name + "/",
+							);
+							out.push(...sub);
+						}
+					}
+					return out;
+				};
+				const pickFilesOnlyE = (fl) => {
+					if (!fl || !fl.length) return;
+					encItems = Array.from(fl).map((f) => ({
+						name: f.name,
+						size: f.size,
+						file: f,
+					}));
+					renderEncItems();
+				};
+				const pickDroppedE = async (dt) => {
+					if (!dt) return;
+					const items = dt.items;
+					if (
+						items &&
+						items.length &&
+						typeof items[0].webkitGetAsEntry === "function"
+					) {
+						const entries = [];
+						for (let i = 0; i < items.length; i++) {
+							const ent = items[i].webkitGetAsEntry();
+							if (ent) entries.push(ent);
+						}
+						if (entries.length) {
+							const collected = [];
+							for (const ent of entries) {
+								const part = await readEntryRecursive(ent, "");
+								collected.push(...part);
+							}
+							encItems = collected;
+							renderEncItems();
+							return;
+						}
+					}
+					if (dt.files && dt.files.length) {
+						pickFilesOnlyE(dt.files);
+					}
+				};
+				const peekDecInput = async () => {
+					try {
+						let raw = null;
+						if (modeD === "txt") {
+							const b64 = $("ctIn").value.trim();
+							if (!b64) {
+								setMeta(null);
+								return;
+							}
+							const bin = atob(b64);
+							raw = new Uint8Array(bin.length);
+							for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+						} else {
+							if (!fileD) {
+								setMeta(null);
+								return;
+							}
+							raw = new Uint8Array(await fileD.arrayBuffer());
+						}
+						const rows = await inspectHeaderOnly(raw);
+						zeroBytes(raw);
+						setMeta(rows);
+					} catch (_) {
+						setMeta(null);
+					}
+				};
+				const pickDecF = (f) => {
+					if (!f) return;
+					fileD = f;
+					$("fnD").textContent =
+						f.name + " (" + (f.size / 1024).toFixed(1) + " KB)";
+					peekDecInput();
+				};
+				const buildCharset = () => {
+					const stripAmbig = (s) =>
+						cfg.ambig ? s.replace(/[0O1lI]/g, "") : "";
+					let pool = "";
+					if (cfg.sym) pool += "!@#$%^&*()-_=+[]{}|;:,.<>?";
+					if (cfg.num) pool += stripAmbig("0123456789");
+					if (cfg.up) pool += stripAmbig("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+					if (cfg.lo) pool += stripAmbig("abcdefghijklmnopqrstuvwxyz");
+					return Array.from(new Set(pool.split(""))).join("");
+				};
+				const generatePassphrase = () => {
+					readCfgFromUI();
+					const cs = buildCharset();
+					if (!cs) {
+						showToast("err", "文字種が選択できません");
+						return;
+					}
+					const len = cfg.pwLen || 24,
+						lim = Math.floor(4294967296 / cs.length) * cs.length,
+						buf = new Uint32Array(1);
+					let pw = "";
+					while (pw.length < len) {
+						crypto.getRandomValues(buf);
+						if (buf[0] < lim) pw += cs[buf[0] % cs.length];
+					}
+					zeroBytes(buf);
+					const el = $("pkE");
+					el.value = pw;
+					el.type = "text";
+					el.readOnly = false;
+					el.disabled = false;
+					syncEyeIcons();
+					showToast("ok", `生成完了 (${len}文字)`);
+				};
+				const runEncrypt = async () => {
+					readCfgFromUI();
+					const pw = $("pkE").value;
+					if (!pw) {
+						showToast("warn", "パスフレーズ未入力");
+						return;
+					}
+					const iter = cfg.iter,
+						hashName = cfg.hash,
+						hashId = HASH_ID[hashName] || 3;
+					const salt = crypto.getRandomValues(new Uint8Array(SALT_LEN)),
+						iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
+					let plain = null,
+						aadMeta = new Uint8Array(0),
+						kind = KIND.TXT,
+						metaRows = [];
+					try {
+						setProgress(15, "入力準備中");
+						let dataBytes = null,
+							encFileName = "text.enc";
+						if (modeE === "txt") {
+							const txt = $("pt").value;
+							if (!txt) {
+								showToast("warn", "平文未入力");
+								return;
+							}
+							kind = KIND.TXT;
+							dataBytes = te.encode(txt);
+						} else {
+							if (!encItems.length) {
+								showToast("warn", "ファイル未選択");
+								return;
+							}
+							if (encItems.length === 1) {
+								kind = KIND.FIL;
+								const one = encItems[0];
+								const safeN = sanitizeName(one.name),
+									nmB = te.encode(safeN),
+									fB = new Uint8Array(await one.file.arrayBuffer());
+								if (fB.byteLength === 0) {
+									showToast("warn", "空のファイルです");
+									return;
+								}
+								dataBytes = new Uint8Array(2 + nmB.length + fB.length);
+								new DataView(dataBytes.buffer).setUint16(0, nmB.length, false);
+								dataBytes.set(nmB, 2);
+								dataBytes.set(fB, 2 + nmB.length);
+								zeroBytes(fB);
+								aadMeta = nmB;
+								encFileName = safeN + ".enc";
+							} else {
+								kind = KIND.MUL;
+								const packed = [];
+								for (const it of encItems) {
+									packed.push({
+										name: it.name,
+										buf: await it.file.arrayBuffer(),
+									});
+								}
+								dataBytes = packBatch(packed);
+								aadMeta = te.encode(
+									JSON.stringify({ c: packed.length, t: Date.now() }),
+								);
+								encFileName = "bundle-" + encItems.length + "files.enc";
+							}
+						}
+						plain = dataBytes;
+						setProgress(45, "PBKDF2 鍵導出中");
+						const key = await drv(pw, salt, iter, hashName);
+						setProgress(75, "AES-256-GCM 暗号化中");
+						const aad = buildAAD(kind, iter, hashId, aadMeta);
+						const ct = await crypto.subtle.encrypt(
+							{ name: "AES-GCM", iv, additionalData: aad, tagLength: 128 },
+							key,
+							plain,
+						);
+						zeroBytes(plain);
+						plain = null;
+						const pkg = packEnvelope(kind, iter, hashId, salt, iv, aadMeta, ct);
+						if (!pkg || pkg.byteLength === 0) throw new Error("empty_pkg");
+						const fp = await fpHex(pkg);
+						if (kind === KIND.TXT) {
+							$("ctOut").value = toB64(pkg);
+							metaRows = [
+								["種別", "TEXT"],
+								["KDF", `${hashName} / ${iter}`],
+								["識別子", fp],
+								["サイズ", pkg.length + " B"],
+							];
+						} else if (kind === KIND.FIL) {
+							metaRows = [
+								["種別", "FILE"],
+								["KDF", `${hashName} / ${iter}`],
+								["識別子", fp],
+								["サイズ", pkg.length + " B"],
+							];
+						} else {
+							metaRows = [
+								["種別", "BATCH (" + encItems.length + ")"],
+								["KDF", `${hashName} / ${iter}`],
+								["識別子", fp],
+								["サイズ", pkg.length + " B"],
+							];
+						}
+						const pkgCopy = new Uint8Array(pkg);
+						encBlob = new Blob([pkgCopy], { type: "application/octet-stream" });
+						encBlob._raw = pkgCopy;
+						encName = encFileName;
+						$("dlELbl").textContent = "ダウンロード";
+						$("dlE").classList.add("on");
+						zeroBytes(pkg);
+						zeroBytes(aad);
+						setProgress(100, "暗号化が完了しました。");
+						showToast("ok", "暗号化が完了しました (100%)");
+						setMeta(metaRows);
+					} catch (_) {
+						zeroBytes(plain);
+						if (encBlob && encBlob._raw) zeroBytes(encBlob._raw);
+						encBlob = null;
+						if ($("dlE")) $("dlE").classList.remove("on");
+						setMeta(null);
+						showToast("err", "暗号化に失敗しました。ローカル環境またはhttps環境で開いていることを確認してください。");
+					} finally {
+						zeroBytes(salt);
+						zeroBytes(iv);
+					}
+				};
+				const appendSaveButton = (name, blob, mime, previewUrl) => {
+					const row = document.createElement("div");
+					row.className = "batch-row";
+					const btn = document.createElement("button");
+					btn.type = "button";
+					btn.className = "dl on";
+					btn.textContent = name + "を保存";
+					btn.onclick = () => saveBlobAs(blob, name, "Restored File", mime);
+					row.appendChild(btn);
+					if (
+						previewUrl &&
+						(mime.startsWith("image/") ||
+							mime.startsWith("audio/") ||
+							mime.startsWith("video/"))
+					) {
+						const pBtn = document.createElement("button");
+						pBtn.type = "button";
+						pBtn.className = "m-btn";
+						pBtn.textContent = "プレビュー";
+						pBtn.onclick = () => renderMediaPreview(previewUrl, name);
+						row.appendChild(pBtn);
+					}
+					$("dlList").appendChild(row);
+				};
+				const runDecrypt = async () => {
+					const pw = $("pkD").value;
+					if (!pw) {
+						showToast("warn", "パスフレーズを入力してください");
+						return;
+					}
+					let raw = null,
+						dec = null;
+					clearDecUrls();
+					try {
+						setProgress(15, "暗号データ読込中");
+						if (modeD === "txt") {
+							const b64 = $("ctIn").value.trim();
+							if (!b64) {
+								showToast("warn", "暗号文を入力してください");
+								return;
+							}
+							const bin = atob(b64);
+							raw = new Uint8Array(bin.length);
+							for (let i = 0; i < bin.length; i++) raw[i] = bin.charCodeAt(i);
+						} else {
+							if (!fileD) {
+								showToast("warn", "ファイルを選択してください");
+								return;
+							}
+							raw = new Uint8Array(await fileD.arrayBuffer());
+						}
+						if (!raw || raw.byteLength === 0) throw new Error("empty_raw");
+						const env = unpackEnvelope(raw);
+						const fp = await fpHex(raw);
+						setProgress(45, `PBKDF2 (${env.hashName}) 鍵導出中`);
+						const key = await drv(pw, env.salt, env.iter, env.hashName);
+						setProgress(75, "AES-256-GCM 復号中");
+						const ptBuf = await crypto.subtle.decrypt(
+							{
+								name: "AES-GCM",
+								iv: env.iv,
+								additionalData: env.aad,
+								tagLength: 128,
+							},
+							key,
+							env.ct,
+						);
+						dec = new Uint8Array(ptBuf);
+						if (env.kind === KIND.TXT) {
+							$("rD").style.display = "block";
+							$("ptOut").value = td.decode(dec);
+							zeroBytes(dec);
+							dec = null;
+							setMeta([
+								["種別", "TEXT"],
+								["KDF", `${env.hashName} / ${env.iter}`],
+								["識別子", fp],
+							]);
+						} else if (env.kind === KIND.FIL) {
+							$("rD").style.display = "none";
+							if (dec.length < 2) throw new Error("corrupt_name");
+							const nLen = new DataView(
+								dec.buffer,
+								dec.byteOffset,
+								dec.byteLength,
+							).getUint16(0, false);
+							if (2 + nLen > dec.length) throw new Error("corrupt_len");
+							const name = sanitizeName(td.decode(dec.slice(2, 2 + nLen)));
+							const body = dec.slice(2 + nLen);
+							if (!body || body.byteLength === 0) throw new Error("empty_body");
+							const mime = detectMime(name);
+							const blobCopy = new Uint8Array(body);
+							const blob = new Blob([blobCopy], { type: mime });
+							const u = URL.createObjectURL(blob);
+							decUrls.push(u);
+							zeroBytes(body);
+							zeroBytes(dec);
+							dec = null;
+							renderMediaPreview(u, name);
+							appendSaveButton(name, blob, mime, u);
+							setMeta([
+								["種別", "FILE"],
+								["復元名", name],
+								["KDF", `${env.hashName} / ${env.iter}`],
+								["識別子", fp],
+							]);
+						} else {
+							$("rD").style.display = "none";
+							const items = unpackBatch(dec);
+							zeroBytes(dec);
+							dec = null;
+							items.forEach((it, idx) => {
+								if (!it.data || it.data.byteLength === 0) return;
+								const mime = detectMime(it.name);
+								const blobCopy = new Uint8Array(it.data);
+								const blob = new Blob([blobCopy], { type: mime });
+								const u = URL.createObjectURL(blob);
+								decUrls.push(u);
+								zeroBytes(it.data);
+								if (
+									idx === 0 &&
+									(mime.startsWith("image/") ||
+										mime.startsWith("audio/") ||
+										mime.startsWith("video/"))
+								) {
+									renderMediaPreview(u, it.name);
+								}
+								appendSaveButton(it.name, blob, mime, u);
+							});
+							setMeta([
+								["種別", "BATCH (" + items.length + ")"],
+								["KDF", `${env.hashName} / ${env.iter}`],
+								["識別子", fp],
+							]);
+						}
+						zeroBytes(env.salt);
+						zeroBytes(env.iv);
+						zeroBytes(env.ct);
+						zeroBytes(env.aad);
+						setProgress(100, "復号が完了しました。");
+						showToast("ok", "復号が完了しました (100%)");
+					} catch (_) {
+						zeroBytes(dec);
+						clearDecUrls();
+						showToast("err", "復号に失敗しました。パスフレーズが間違っているか、データが改ざんされている可能性があります。");
+					} finally {
+						zeroBytes(raw);
+					}
+				};
+				loadCfg();
+				applyCfgToUI();
+				syncEyeIcons();
+				$("btnToggleSettings").onclick = () => {
+					cfg.open = !cfg.open;
+					$("settingsBox").classList.toggle("open", cfg.open);
+					$("setArrow").textContent = cfg.open ? "▲" : "▼";
+					saveCfg();
+				};
+				$("btnResetCfg").onclick = () => {
+					cfg = {
+						...DEFAULT_CFG,
+						open: $("settingsBox").classList.contains("open"),
+					};
+					applyCfgToUI();
+					saveCfg();
+					showToast("info", "設定を初期値に戻しました");
+				};
+				[
+					"optSym",
+					"optNum",
+					"optUp",
+					"optLo",
+					"optAmbig",
+					"selIter",
+					"selHash",
+					"optFilter",
+				].forEach((id) => {
+					$(id).onchange = readCfgFromUI;
+				});
+				document.querySelectorAll('input[name="pwLen"]').forEach((r) => {
+					r.onchange = readCfgFromUI;
+				});
+				$("tE").onclick = () => setTab(1);
+				$("tD").onclick = () => setTab(0);
+				document.querySelectorAll('input[name="mE"]').forEach((r) => {
+					r.onchange = (e) => setModeE(e.target.value, true);
+				});
+				document.querySelectorAll('input[name="mD"]').forEach((r) => {
+					r.onchange = (e) => setModeD(e.target.value);
+				});
+				$("ctIn").oninput = () => peekDecInput();
+				$("fE").onchange = (e) => pickFilesOnlyE(e.target.files);
+				$("fD").onchange = (e) => pickDecF(e.target.files[0]);
+				const dzE = $("dzE");
+				if (dzE) {
+					dzE.ondragover = (ev) => {
+						ev.preventDefault();
+						dzE.classList.add("drag");
+					};
+					dzE.ondragleave = () => dzE.classList.remove("drag");
+					dzE.ondrop = async (ev) => {
+						ev.preventDefault();
+						dzE.classList.remove("drag");
+						await pickDroppedE(ev.dataTransfer);
+					};
+				}
+				const dzD = $("dzD");
+				if (dzD) {
+					dzD.ondragover = (ev) => {
+						ev.preventDefault();
+						dzD.classList.add("drag");
+					};
+					dzD.ondragleave = () => dzD.classList.remove("drag");
+					dzD.ondrop = (ev) => {
+						ev.preventDefault();
+						dzD.classList.remove("drag");
+						if (ev.dataTransfer.files[0]) pickDecF(ev.dataTransfer.files[0]);
+					};
+				}
+				document.querySelectorAll(".copy[data-target]").forEach((btn) => {
+					btn.onclick = () => {
+						const el = $(btn.dataset.target);
+						if (el && el.value) copyText(el.value);
+					};
+				});
+				document.querySelectorAll(".copy[data-clr]").forEach((btn) => {
+					btn.onclick = () => {
+						const el = $(btn.dataset.clr);
+						if (el) {
+							zeroInputEl(el);
+							showToast("info", "データを消去しました。");
+						}
+					};
+				});
+				document.querySelectorAll("[data-eye]").forEach((btn) => {
+					btn.onclick = () => {
+						const el = $(btn.dataset.eye);
+						if (!el) return;
+						el.type = el.type === "password" ? "text" : "password";
+						syncEyeIcons();
+					};
+				});
+				document.querySelectorAll("[data-cp]").forEach((btn) => {
+					btn.onclick = () => {
+						const el = $(btn.dataset.cp);
+						if (el && el.value) copyText(el.value);
+					};
+				});
+				$("btnGen").onclick = generatePassphrase;
+				$("dlE").onclick = saveEncFile;
+				$("btnWipe").onclick = () =>
+					wipeNonSettingsData("データを消去しました");
+				$("btnZoomClose").onclick = closeZoom;
+				$("btnZoomIn").onclick = () => setZoomScale(zoomScale * 1.25, false);
+				$("btnZoomOut").onclick = () => setZoomScale(zoomScale / 1.25, false);
+				$("btnZoomToggle").onclick = () => {
+					if (isActualMode || zoomScale > 1.01) {
+						setZoomScale(1, false);
+					} else {
+						setZoomScale(2, true);
+					}
+				};
+				$("zoomStage").onwheel = (ev) => {
+					ev.preventDefault();
+					setZoomScale(
+						ev.deltaY < 0 ? zoomScale * 1.15 : zoomScale / 1.15,
+						false,
+					);
+				};
+				$("zoomImg").onmousedown = (ev) => {
+					if (ev.button !== 0) return;
+					ev.preventDefault();
+					dragState = { sx: ev.clientX - zoomPanX, sy: ev.clientY - zoomPanY };
+					$("zoomImg").classList.add("dragging");
+				};
+				window.addEventListener("mousemove", (ev) => {
+					if (!dragState) return;
+					zoomPanX = ev.clientX - dragState.sx;
+					zoomPanY = ev.clientY - dragState.sy;
+					applyZoomTransform();
+				});
+				window.addEventListener("mouseup", () => {
+					if (!dragState) return;
+					dragState = null;
+					$("zoomImg").classList.remove("dragging");
+				});
+				$("zoomStage").addEventListener(
+					"touchstart",
+					(ev) => {
+						if (ev.touches.length === 2) {
+							const dx = ev.touches[0].clientX - ev.touches[1].clientX,
+								dy = ev.touches[0].clientY - ev.touches[1].clientY;
+							pinchStartDist = Math.hypot(dx, dy);
+							pinchStartScale = zoomScale;
+							dragState = null;
+						} else if (ev.touches.length === 1) {
+							dragState = {
+								sx: ev.touches[0].clientX - zoomPanX,
+								sy: ev.touches[0].clientY - zoomPanY,
+							};
+						}
+					},
+					{ passive: true },
+				);
+				$("zoomStage").addEventListener(
+					"touchmove",
+					(ev) => {
+						if (ev.touches.length === 2 && pinchStartDist > 0) {
+							ev.preventDefault();
+							const dx = ev.touches[0].clientX - ev.touches[1].clientX,
+								dy = ev.touches[0].clientY - ev.touches[1].clientY;
+							setZoomScale(
+								pinchStartScale * (Math.hypot(dx, dy) / pinchStartDist),
+								false,
+							);
+						} else if (ev.touches.length === 1 && dragState) {
+							ev.preventDefault();
+							zoomPanX = ev.touches[0].clientX - dragState.sx;
+							zoomPanY = ev.touches[0].clientY - dragState.sy;
+							applyZoomTransform();
+						}
+					},
+					{ passive: false },
+				);
+				$("zoomStage").addEventListener("touchend", () => {
+					pinchStartDist = 0;
+					dragState = null;
+				});
+				$("zoomModal").onclick = (ev) => {
+					if (ev.target === $("zoomModal") || ev.target === $("zoomStage"))
+						closeZoom();
+				};
+				document.addEventListener("keydown", (ev) => {
+					if (ev.key === "Escape" && $("zoomModal").classList.contains("open"))
+						closeZoom();
+				});
+				window.addEventListener("pagehide", () =>
+					wipeNonSettingsData(
+						"データを消去しました",
+					),
+				);
+				window.addEventListener("beforeunload", () =>
+					wipeNonSettingsData(
+						"データを消去しました",
+					),
+				);
+				$("bE").onclick = async () => {
+					$("bE").disabled = true;
+					try {
+						await runEncrypt();
+					} finally {
+						$("bE").disabled = false;
+					}
+				};
+				$("bD").onclick = async () => {
+					$("bD").disabled = true;
+					try {
+						await runDecrypt();
+					} finally {
+						$("bD").disabled = false;
+					}
+				};
+			})();
+		</script>
+	
+
+</body></html>
